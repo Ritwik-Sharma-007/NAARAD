@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Java build output
+backend-java/target/
+*.class
+
+# Python
+__pycache__/
+*.pyc
+
+# Secrets and local config (never commit these)
+.env
+
+# Local databases
+data/
+*.db
+
+# OS files
+.DS_Store
+Thumbs.db

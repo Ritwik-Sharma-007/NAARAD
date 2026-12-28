@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head', { pageTitle: 'Access Portal' }) %>
+</head>
+<body>
+  <%- include('partials/canvas-bg') %>
+
+  <div class="auth-shell">
+    <div class="auth-card panel" data-reveal data-tilt>
+      <span class="panel-corner tl"></span>
+      <span class="panel-corner tr"></span>
+      <span class="panel-corner bl"></span>
+      <span class="panel-corner br"></span>
+
+      <div class="auth-hero">
+        <a href="#" class="brand brand-glitch" data-text="NAARAD">
+          <span class="pulse-dot"></span> NAARAD
+        </a>
+        <p class="subtitle" data-type="Natural Audio Analysis & Record Automation Database"></p>
+        <div class="system-status">
+          <span class="status-chip"><span class="pulse-dot"></span> System Online</span>
+          <span class="status-chip">v2.0 Neural</span>
+          <span class="status-chip">Encrypted</span>
+        </div>
+      </div>
+
+      <% if (error) { %>
+        <div class="alert alert-error" data-reveal><%= error %></div>
+      <% } %>
+
+      <form method="POST" action="/login">
+        <div class="form-field" data-reveal>
+          <label>Employee ID (UID)</label>
+          <input type="text" name="uid" required autofocus placeholder="Enter your UID">
+        </div>
+
+        <div class="form-field" data-reveal>
+          <label>Password</label>
+          <input type="password" name="password" required placeholder="••••••••">
+        </div>
+
+        <div class="form-field" data-reveal>
+          <label>Department</label>
+          <select name="departmentCode" required>
+            <option value="">Select department</option>
+            <% departments.forEach(d => { %>
+              <option value="<%= d.code %>"><%= d.label %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-primary" data-reveal data-magnetic>
+          Initialize Session →
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/particles.js"></script>
+  <script src="/js/effects.js"></script>
+  <script src="/js/theme.js"></script>
+</body>
+</html>

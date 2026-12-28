@@ -1,0 +1,43 @@
+version: "3.9"
+
+# Runs the LOCAL FIELD NODE stack -- Java backend (SQLite) + Python AI service +
+# Node.js frontend. This is what would actually run on a worker's laptop/tablet.
+# The central MySQL server (Phase 1/7) is deployed separately at the state/govt
+# level; see database/01_schema_mysql.sql and application-central.properties.
+
+services:
+  ai-service:
+    build: ./ai-service-python
+    ports:
+      - "8000:8000"
+    environment:
+      - AI_MODE=auto
+    env_file:
+      - ./ai-service-python/.env.example
+    volumes:
+      - ./ai-service-python:/app
+
+  backend:
+    build: ./backend-java
+    ports:
+      - "8080:8080"
+    depends_on:
+      - ai-service
+    environment:
+      - AI_SERVICE_URL=http://ai-service:8000
+      - CENTRAL_URL=http://host.docker.internal:9090
+      - DEVICE_ID=field-node-demo-01
+      - JWT_SECRET=change-this-in-production-please-use-a-long-random-string
+    volumes:
+      - ./backend-java/data:/app/data   # SQLite file persists across restarts
+      - ./database:/app/database
+
+  frontend:
+    build: ./frontend-node
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    environment:
+      - BACKEND_URL=http://backend:8080
+      - SESSION_SECRET=change-this-session-secret

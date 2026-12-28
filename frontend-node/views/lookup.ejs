@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head', { pageTitle: 'Beneficiary Lookup' }) %>
+</head>
+<body>
+  <%- include('partials/canvas-bg') %>
+
+  <header class="topbar">
+    <a href="/dashboard" class="brand brand-glitch" data-text="NAARAD" data-reveal>
+      <span class="pulse-dot"></span> NAARAD
+    </a>
+    <button class="icon-btn theme-toggle" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle theme" data-reveal>
+      <span class="icon-sun">☀</span><span class="icon-moon">☾</span>
+    </button>
+  </header>
+
+  <main class="centered-panel">
+    <div class="page-header" data-reveal>
+      <a href="/dashboard" class="link-muted back-link">← Return to Command Center</a>
+      <h1>Beneficiary Lookup</h1>
+      <p class="hint">Search local cache and ID registry for beneficiary records.</p>
+    </div>
+
+    <% if (error) { %><div class="alert alert-error" data-reveal><%= error %></div><% } %>
+
+    <div class="panel" data-reveal data-tilt>
+      <span class="panel-corner tl"></span><span class="panel-corner tr"></span>
+      <span class="panel-corner bl"></span><span class="panel-corner br"></span>
+      <h2>Identity Query</h2>
+      <form method="POST" action="/beneficiary/lookup">
+        <div class="form-field">
+          <label>ID Type</label>
+          <select name="govtIdType">
+            <option value="AADHAAR">Aadhaar</option>
+            <option value="VOTER_ID">Voter ID</option>
+            <option value="RATION_CARD">Ration Card</option>
+            <option value="HEALTH_ID">Health ID</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label>ID Number</label>
+          <input type="text" name="govtIdNumber" required autofocus placeholder="Enter government ID">
+        </div>
+
+        <button type="submit" class="btn-primary" data-magnetic>Execute Lookup →</button>
+      </form>
+    </div>
+
+    <% if (result) { %>
+      <div class="result-card" data-reveal>
+        <h3 style="margin-bottom:4px;"><%= result.name %></h3>
+        <p class="hint mono">DOB: <%= result.dob || '—' %> · Gender: <%= result.gender || '—' %></p>
+        <p class="hint"><%= result.address || '' %></p>
+        <a class="btn-primary" style="width:auto; display:inline-flex; margin-top:16px;"
+           href="/service/form/immunization_bcg?beneficiaryLocalId=<%= result.localId %>" data-magnetic>
+          Proceed to Service →
+        </a>
+      </div>
+    <% } %>
+
+    <% if (notFound) { %>
+      <div class="alert alert-warning" data-reveal>
+        Not found locally or in the ID registry. Register this beneficiary offline —
+        the record syncs automatically once the device is back online.
+      </div>
+      <div class="panel" data-reveal data-tilt>
+        <span class="panel-corner tl"></span><span class="panel-corner tr"></span>
+        <h2>Offline Registration</h2>
+        <form method="POST" action="/beneficiary/register-offline">
+          <input type="hidden" name="govtIdType" value="AADHAAR">
+          <div class="form-field"><label>Full Name</label><input type="text" name="name" required></div>
+          <div class="form-field"><label>ID Number</label><input type="text" name="govtIdNumber" required></div>
+          <div class="form-field"><label>DOB</label><input type="date" name="dob"></div>
+          <div class="form-field">
+            <label>Gender</label>
+            <select name="gender"><option>MALE</option><option>FEMALE</option><option>OTHER</option></select>
+          </div>
+          <div class="form-field"><label>Phone</label><input type="text" name="phone"></div>
+          <div class="form-field"><label>Address</label><textarea name="address"></textarea></div>
+          <button type="submit" class="btn-primary" data-magnetic>Register Offline →</button>
+        </form>
+      </div>
+    <% } %>
+  </main>
+
+  <script src="/js/particles.js"></script>
+  <script src="/js/effects.js"></script>
+  <script src="/js/theme.js"></script>
+</body>
+</html>

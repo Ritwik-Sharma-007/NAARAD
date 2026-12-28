@@ -1,0 +1,20 @@
+fastapi==0.110.0
+uvicorn[standard]==0.29.0
+pydantic==2.6.4
+python-dotenv==1.0.1
+requests==2.31.0
+deep-translator==1.11.4
+
+# ---- Real ASR (Whisper) -- uncomment to enable real speech-to-text ----
+openai-whisper==20231117
+# torch installs automatically as a dependency of openai-whisper above.
+# On Windows/CPU-only machines this pulls the CPU build automatically via pip.
+
+# ---- Real translation/TTS (IndicTrans2, Coqui) -- heavier, optional ----
+# transformers==4.40.0
+# TTS==0.22.0
+# sentencepiece==0.2.0
+
+# Without WHISPER_ENABLED=true set (see .env), the service runs in mock mode
+# automatically so the rest of the system is fully demoable without any of
+# the above installed.

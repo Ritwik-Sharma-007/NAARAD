@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head', { pageTitle: 'Command Center' }) %>
+</head>
+<body>
+  <%- include('partials/canvas-bg') %>
+
+  <header class="topbar">
+    <div style="display:flex; align-items:center; gap:16px;">
+      <a href="/dashboard" class="brand brand-glitch" data-text="NAARAD" data-reveal>
+        <span class="pulse-dot"></span> NAARAD
+      </a>
+      <div class="dept-badge" data-reveal><%= departmentCode %></div>
+    </div>
+    <div class="user-info">
+      <span class="user-name" data-reveal><%= fullName %></span>
+      <span class="sync-pill <%= syncStatus.online ? 'sync-online' : 'sync-offline' %>" id="syncPill" data-reveal title="Sync preview — not active yet">
+        <span class="pulse-dot"></span>
+        <%= syncStatus.online ? 'Synced' : 'Offline — local cache' %>
+      </span>
+      <button class="icon-btn theme-toggle" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle theme" data-reveal>
+        <span class="icon-sun">☀</span><span class="icon-moon">☾</span>
+      </button>
+      <a href="/logout" class="link-muted" data-reveal>Logout</a>
+    </div>
+  </header>
+
+  <main class="dashboard-grid">
+    <section class="panel full-width" data-reveal>
+      <span class="panel-corner tl"></span><span class="panel-corner tr"></span>
+      <span class="panel-corner bl"></span><span class="panel-corner br"></span>
+      <div class="dashboard-stats">
+        <div class="stat-card">
+          <div class="stat-value" data-count="<%= records.length %>">0</div>
+          <div class="stat-label">Total Records</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" data-count="<%= records.filter(r => r.status === 'COMPLETED').length %>">0</div>
+          <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" data-count="<%= records.filter(r => r.status !== 'COMPLETED').length %>">0</div>
+          <div class="stat-label">Pending</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" data-reveal data-tilt>
+      <span class="panel-corner tl"></span><span class="panel-corner tr"></span>
+      <h2>Voice Protocol</h2>
+      <div class="toggle-group">
+        <label><input type="radio" name="voiceMode" value="stt" checked> Speech-to-Text (STT)</label>
+        <label><input type="radio" name="voiceMode" value="sts"> Speech-to-Speech (STS)</label>
+      </div>
+
+      <h2 style="margin-top:24px;">Beneficiary Language</h2>
+      <select id="nativeLangSelect">
+        <% languages.forEach(l => { %>
+          <option value="<%= l.code %>"><%= l.label %></option>
+        <% }) %>
+      </select>
+    </section>
+
+    <section class="panel actions" data-reveal data-tilt style="display:flex; flex-direction:column; justify-content:center;">
+      <span class="panel-corner tl"></span><span class="panel-corner tr"></span>
+      <span class="panel-corner bl"></span><span class="panel-corner br"></span>
+      <h2><%= departmentCode %> Services</h2>
+      <p class="hint" style="margin-bottom:20px;">Initiate a new beneficiary lookup or service record.</p>
+      <a href="/beneficiary/lookup" class="btn-primary btn-large" data-magnetic>
+        🔍 New Beneficiary / Service
+      </a>
+    </section>
+
+    <section class="panel full-width" data-reveal>
+      <span class="panel-corner tl"></span><span class="panel-corner tr"></span>
+      <h2>Recent Service Records</h2>
+      <table class="record-table">
+        <thead>
+          <tr><th>Service ID</th><th>Timestamp</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <% records.forEach(r => { %>
+            <tr class="row-<%= r.status === 'COMPLETED' ? 'green' : 'red' %>">
+              <td><%= r.serviceId %></td>
+              <td><%= r.recordedAt %></td>
+              <td>
+                <span class="status-dot"></span>
+                <span class="status-badge <%= r.status === 'COMPLETED' ? 'completed' : 'pending' %>"><%= r.status %></span>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (records.length === 0) { %>
+            <tr class="empty-row"><td colspan="3" class="empty">No records yet — completed services will appear here.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  ```html
+<script src="/js/particles.js"></script>
+  <script src="/js/effects.js"></script>
+  <script src="/js/theme.js"></script>
+  <script>
+    document.getElementById('syncPill').addEventListener('click', () => {
+      showToast('Manual sync coming soon — data is saved locally.');
+    });
+    const langSelect = document.getElementById('nativeLangSelect'); 
+    if (langSelect) 
+    { 
+      const savedLang = localStorage.getItem('naarad-native-lang'); 
+      if (savedLang) 
+      { 
+        langSelect.value = savedLang; 
+      }
+      langSelect.addEventListener('change', () => { localStorage.setItem('naarad-native-lang', langSelect.value); });
+    }
+  </script>
+</body>
+</html>

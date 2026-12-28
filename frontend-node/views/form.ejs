@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head', { pageTitle: 'Service Form' }) %>
+</head>
+<body>
+  <%- include('partials/canvas-bg') %>
+
+  <header class="topbar">
+    <a href="/dashboard" class="brand brand-glitch" data-text="NAARAD" data-reveal>
+      <span class="pulse-dot"></span> NAARAD
+    </a>
+    <button class="icon-btn theme-toggle" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle theme" data-reveal>
+      <span class="icon-sun">☀</span><span class="icon-moon">☾</span>
+    </button>
+  </header>
+
+  <main class="centered-panel">
+    <div class="page-header" data-reveal>
+      <a href="/dashboard" class="link-muted back-link">← Return to Command Center</a>
+      <h1>Service: <%= serviceId %></h1>
+    </div>
+
+    <section class="panel" data-reveal data-tilt>
+      <span class="panel-corner tl"></span><span class="panel-corner tr"></span>
+      <span class="panel-corner bl"></span><span class="panel-corner br"></span>
+      <h2>🎤 Neural Voice Capture</h2>
+      <p class="hint">Activate the mic, let the beneficiary speak in their language, then stop to process.</p>
+      <button id="micBtn" class="btn-mic" data-magnetic>🎤 Start Recording</button>
+
+      <div id="micVisualizer" class="mic-visualizer" aria-hidden="true">
+        <% for (let i = 0; i < 24; i++) { %><span class="mic-bar"></span><% } %>
+      </div>
+
+      <p id="micStatus" class="hint" style="margin-top:14px;"></p>
+
+      <div id="transcriptBox" class="result-card" style="display:none">
+        <h3>Transcript (Native Language)</h3>
+        <p id="nativeTranscript" class="mono"></p>
+        <h3 style="margin-top:16px;">Translated Output</h3>
+        <p id="translatedText" class="mono"></p>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:20px;" data-reveal data-tilt>
+      <span class="panel-corner tl"></span><span class="panel-corner tr"></span>
+      <h2>Form Fields</h2>
+      <p class="hint">Fields with a glowing dot were AI-extracted — verify before submitting.</p>
+      <form id="serviceForm">
+        <% schema.fields.forEach(f => { %>
+          <div class="form-field">
+            <label><%= f.key %></label>
+            <% if (f.type === 'select') { %>
+              <select name="<%= f.key %>" data-field>
+                <option value="">—</option>
+                <% f.options.forEach(o => { %><option value="<%= o %>"><%= o %></option><% }) %>
+              </select>
+            <% } else if (f.type === 'date') { %>
+              <input type="date" name="<%= f.key %>" data-field>
+            <% } else if (f.type === 'number') { %>
+              <input type="number" name="<%= f.key %>" data-field>
+            <% } else { %>
+              <textarea name="<%= f.key %>" data-field></textarea>
+            <% } %>
+            <span class="confidence-dot" data-confidence-for="<%= f.key %>"></span>
+          </div>
+        <% }) %>
+        <input type="hidden" name="beneficiaryLocalId" value="<%= beneficiaryLocalId %>">
+        <input type="hidden" name="serviceId" value="<%= serviceId %>">
+        <button type="submit" class="btn-primary" data-magnetic>Submit Service Record →</button>
+      </form>
+      <p id="submitStatus" class="hint" style="margin-top:12px;"></p>
+    </section>
+  </main>
+
+  <script>
+    const serviceId = <%- JSON.stringify(serviceId) %>;
+    const beneficiaryLocalId = <%- JSON.stringify(beneficiaryLocalId) %>;
+  </script>
+  <script src="/js/particles.js"></script>
+  <script src="/js/effects.js"></script>
+  <script src="/js/theme.js"></script>
+  <script src="/js/voice-form.js"></script>
+</body>
+</html>

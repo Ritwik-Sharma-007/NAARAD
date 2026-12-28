@@ -1,0 +1,49 @@
+// RENAME to RealUidaiProvider.java and add @Service + @Primary (removing @Primary from
+// MockAadhaarProvider) once you have real UIDAI AUA/KUA / State e-Governance credentials.
+// This file is a .template (not compiled) so the project builds cleanly without live access.
+
+package gov.fieldassist.service;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.reactive.function.client.WebClient;
+import java.util.Optional;
+
+public class RealUidaiProvider implements IdVerificationProvider {
+
+    @Value("${uidai.api.base-url}")
+    private String baseUrl;          // e.g. https://ekyc-gateway.<state>.gov.in
+
+    @Value("${uidai.api.key}")
+    private String apiKey;           // issued after AUA/KUA licensing
+
+    @Value("${uidai.api.license-key}")
+    private String licenseKey;
+
+    private final WebClient client = WebClient.builder().build();
+
+    @Override
+    public Optional<VerifiedIdentity> verify(String idType, String idNumber) {
+        if (!"AADHAAR".equalsIgnoreCase(idType)) return Optional.empty();
+
+        // Real e-KYC flow requires OTP/biometric consent capture first (not shown here) --
+        // the UID number alone is never sufficient to pull demographic data, by design,
+        // for privacy protection. This call represents the POST-consent demographic fetch.
+        var response = client.post()
+            .uri(baseUrl + "/v2/ekyc/demographic")
+            .header("Authorization", "Bearer " + apiKey)
+            .header("X-License-Key", licenseKey)
+            .bodyValue(java.util.Map.of("uid", idNumber, "consentArtifactId", "<captured-at-runtime>"))
+            .retrieve()
+            .bodyToMono(java.util.Map.class)
+            .block();
+
+        if (response == null || !"SUCCESS".equals(response.get("status"))) {
+            return Optional.empty();
+        }
+        var data = (java.util.Map<String, Object>) response.get("data");
+        return Optional.of(new VerifiedIdentity(
+            (String) data.get("name"), (String) data.get("dob"), (String) data.get("gender"),
+            (String) data.get("address"), (String) data.get("phone")
+        ));
+    }
+}
